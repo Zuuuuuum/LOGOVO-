@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ-панель — LOGOVO</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/brand/logo-red.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1">
+<style>
+  .adm-wrap { max-width: 980px; margin: 0 auto; padding: 110px 24px 80px; }
+  .adm-head { margin-bottom: 34px; }
+  .adm-head h1 { font-family: var(--font-display); font-size: 40px; text-transform: uppercase; letter-spacing: .03em; }
+  .adm-head p { color: var(--muted); margin-top: 8px; font-size: 14.5px; }
+  .adm-sec { border: 1px solid var(--line); border-radius: 10px; padding: 22px 22px 10px; margin-bottom: 18px; background: var(--bg-2); }
+  .adm-sec h2 { font-family: var(--font-display); font-size: 18px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 16px; color: var(--paper); }
+  .adm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; padding-bottom: 12px; }
+  .adm-grid--1 { grid-template-columns: 1fr; }
+  .adm-field label { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .adm-field input { width: 100%; padding: 11px 13px; background: rgba(14,14,14,.7); border: 1px solid var(--line); border-radius: 4px; color: var(--paper); font-size: 14.5px; }
+  .adm-field input:focus { outline: none; border-color: var(--red); }
+  .adm-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 0; background: linear-gradient(transparent, var(--bg) 30%); }
+  .adm-status { min-height: 22px; font-size: 13.5px; margin: 10px 0; color: var(--muted); }
+  .adm-status--ok { color: #6ede8a; }
+  .adm-status--err { color: #ff7b72; }
+  .adm-publish { border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 18px; background: var(--bg-2); }
+  .adm-publish h2 { font-family: var(--font-display); font-size: 18px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+  .adm-note { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-top: 10px; }
+  .adm-gate { max-width: 420px; margin: 160px auto; padding: 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+  .adm-gate h1 { font-family: var(--font-display); font-size: 26px; text-transform: uppercase; margin-bottom: 18px; }
+  .adm-gate .btn { width: 100%; margin-top: 14px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 700px) { .adm-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- Вход -->
+<div class="adm-gate" id="admGate">
+  <h1>Вход в админку</h1>
+  <div class="field">
+    <input class="field__input" type="password" id="admPass" placeholder="Пароль" autocomplete="current-password">
+    <span class="field__error" data-error="pass"></span>
+  </div>
+  <button class="btn btn--red" id="admLogin">Войти</button>
+</div>
+
+<!-- Редактор -->
+<div class="adm-wrap" id="admApp" hidden>
+  <header class="adm-head">
+    <h1>Управление сайтом</h1>
+    <p>Меняйте цены, телефоны и адреса — после публикации обновления появятся на сайте в течение нескольких минут.</p>
+  </header>
+
+  <div id="admSections"></div>
+
+  <div class="adm-publish">
+    <h2>Публикация на сайт</h2>
+    <div class="adm-grid">
+      <div class="adm-field">
+        <label>Токен GitHub (fine-grained, Contents: Read and write)</label>
+        <input type="password" id="admToken" placeholder="github_pat_..." autocomplete="off">
+      </div>
+      <div class="adm-field">
+        <label>Репозиторий</label>
+        <input type="text" id="admRepo" value="Zuuuuuum/LOGOVO-">
+      </div>
+      <div class="adm-field">
+        <label>Ветка</label>
+        <input type="text" id="admBranch" value="main">
+      </div>
+    </div>
+    <p class="adm-note">Токен хранится только в этом браузере и отправляется напрямую в GitHub. Без токена используйте «Скачать content.json» и загрузите файл в репозиторий вручную.</p>
+  </div>
+
+  <div class="adm-bar">
+    <button class="btn btn--red" id="admPublish">Опубликовать на сайт</button>
+    <button class="btn btn--ghost" id="admDownload">Скачать content.json</button>
+    <button class="btn btn--ghost" id="admDraft">Сохранить черновик</button>
+    <button class="btn btn--ghost" id="admReset">Убрать черновик</button>
+    <a class="btn btn--ghost" href="./">Открыть сайт</a>
+  </div>
+  <div class="adm-status" id="admStatus"></div>
+</div>
+
+<script src="js/admin.js?v=1"></script>
+</body>
+</html>
