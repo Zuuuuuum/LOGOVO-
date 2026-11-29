@@ -295,7 +295,7 @@
             });
             if (parsed.photos) pendingPhotos = parsed.photos;
             if (parsed.del) pendingDeletes = parsed.del;
-            status('Загружен черновик из браузера. Опубликуйте, чтобы применить на сайте.', 'ok');
+            status('Восстановлены изменения с прошлого раза. Нажмите «Опубликовать на сайт», чтобы применить.', 'ok');
           }
         } catch (e) {}
         render();
@@ -381,6 +381,7 @@
         if (res.ok) {
           pendingPhotos = {};
           pendingDeletes = [];
+          try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
           status('Опубликовано! Обновление появится на сайте в течение ~5 минут.', 'ok');
         } else {
           status('Ошибка GitHub: ' + (res.d && res.d.message ? res.d.message : 'неизвестно'), 'err');
@@ -412,12 +413,23 @@
     if (localStorage.getItem(REPO_KEY)) $('admRepo').value = localStorage.getItem(REPO_KEY);
   } catch (e) {}
 
-  $('admDownload').addEventListener('click', download);
-  $('admDraft').addEventListener('click', function () {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ content: data, photos: pendingPhotos, del: pendingDeletes }));
-    status('Черновик сохранён в браузере (включая новые фото). Опубликуйте для сайта.', 'ok');
+  /* Автосохранение черновика при любом изменении */
+  var saveTimer = null;
+  function saveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ content: data, photos: pendingPhotos, del: pendingDeletes }));
+      } catch (e) {}
+    }, 400);
+  }
+  document.addEventListener('input', function (e) {
+    if ($('admApp') && !$('admApp').hidden && e.target.closest('#admSections, .adm-master')) saveDraft();
   });
+
+  $('admDownload').addEventListener('click', download);
   $('admReset').addEventListener('click', function () {
+    if (!confirm('Убрать сохранённые неопубликованные изменения и вернуться к данным сайта?')) return;
     localStorage.removeItem(DRAFT_KEY);
     location.reload();
   });
