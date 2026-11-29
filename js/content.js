@@ -1,5 +1,5 @@
-/* LOGOVO — подмена контента из content.json.
-   Все значения в HTML остаются запасными: если файла нет — ничего не ломается. */
+/* LOGOVO — подмена контента из content.json (цены, телефоны, адреса, мастера).
+   Значения в HTML остаются запасными: если файла нет — ничего не ломается. */
 (function () {
   'use strict';
 
@@ -18,6 +18,10 @@
       var v = get(data, el.getAttribute('data-c-href'));
       if (v != null && v !== '') el.setAttribute('href', v);
     });
+    // мастера: данные из content.json имеют приоритет над js/data.js
+    if (data.masters && data.masters.length && window.LOGOVO) {
+      window.LOGOVO.masters = data.masters;
+    }
     window.LOGOVO_CONTENT = data;
     window.dispatchEvent(new Event('logovo-content'));
   }
@@ -28,13 +32,13 @@
     });
   }
 
-  load('content.json')
+  window.LOGOVO_CONTENT_READY = load('content.json')
     .then(function (d) {
       if (d) return d;
       return load('../content.json');
     })
     .then(function (d) {
       if (d) apply(d);
-    })
-    .catch(function () {});
+      return window.LOGOVO_CONTENT || null;
+    });
 })();

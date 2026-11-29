@@ -58,7 +58,7 @@
         return `
       <article class="master reveal" data-salon="${m.salonId}" data-idx="${i}">
         <div class="master__photo">
-          <img src="${m.photo}" alt="${m.name} — ${m.role}" loading="lazy">
+          <img src="${m.photo || 'assets/brand/logo-red.png'}" alt="${m.name} — ${m.role}" loading="lazy">
           <span class="master__level ${lvl}">${levelLabel[m.level] || ''}</span>
         </div>
         <div class="master__body">
@@ -92,7 +92,11 @@
       }
     });
   }
-  renderMasters();
+  if (window.LOGOVO_CONTENT_READY) {
+    window.LOGOVO_CONTENT_READY.then(renderMasters).catch(renderMasters);
+  } else {
+    renderMasters();
+  }
 
   $$('#mastersFilter .tab').forEach((tab) => {
     tab.addEventListener('click', () => {
