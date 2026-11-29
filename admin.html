@@ -71,8 +71,30 @@
   </div>
   <div class="adm-status" id="admStatus"></div>
 
-  <details class="adm-settings">
-    <summary>Дополнительно: подключение и файлы</summary>
+  <details class="adm-settings" id="pwBlock">
+    <summary>Сменить пароль</summary>
+    <div class="adm-grid" style="margin-top:14px">
+      <div class="adm-field">
+        <label>Текущий пароль</label>
+        <input type="password" id="pwOld" autocomplete="current-password">
+      </div>
+      <div class="adm-field">
+        <label>Новый пароль (от 6 символов)</label>
+        <input type="password" id="pwNew" autocomplete="new-password">
+      </div>
+      <div class="adm-field">
+        <label>Повторите новый пароль</label>
+        <input type="password" id="pwNew2" autocomplete="new-password">
+      </div>
+      <div style="align-self:end">
+        <button class="btn btn--red btn--sm" id="pwChange" type="button">Сменить пароль</button>
+      </div>
+    </div>
+    <p class="adm-note">После смены нажмите «Опубликовать на сайт» — новый пароль начнёт действовать на всех устройствах.</p>
+  </details>
+
+  <!-- Блок разработчика: открывается только по ссылке admin.html?dev=1 -->
+  <div class="adm-dev" id="admDev" hidden>
     <div class="adm-grid" style="margin-top:14px">
       <div class="adm-field">
         <label>Токен GitHub (настраивается один раз)</label>
@@ -87,32 +109,12 @@
         <input type="text" id="admBranch" value="main">
       </div>
     </div>
-    <p class="adm-note">Токен хранится только в этом браузере и отправляется напрямую в GitHub — это ключ от сайта, никому не передавайте его.</p>
-
-    <div class="adm-grid" style="border-top:1px solid var(--line); margin-top:14px; padding-top:16px">
-      <div class="adm-field">
-        <label>Текущий пароль</label>
-        <input type="password" id="pwOld" autocomplete="current-password">
-      </div>
-      <div class="adm-field">
-        <label>Новый пароль (от 6 символов)</label>
-        <input type="password" id="pwNew" autocomplete="new-password">
-      </div>
-      <div class="adm-field">
-        <label>Повторите новый пароль</label>
-        <input type="password" id="pwNew2" autocomplete="new-password">
-      </div>
-      <div style="align-self:end">
-        <button class="btn btn--ghost btn--sm" id="pwChange" type="button">Сменить пароль</button>
-      </div>
-    </div>
-    <p class="adm-note">Пароль можно менять в любой момент. После смены нажмите «Опубликовать на сайт» — новый пароль начнёт действовать на всех устройствах. Пароль хранится в закрытом виде.</p>
-
+    <p class="adm-note">Служебный блок (только для разработчика). Токен хранится в этом браузере и отправляется напрямую в GitHub.</p>
     <div style="display:flex; gap:10px; flex-wrap:wrap; padding: 10px 0 6px">
       <button class="btn btn--ghost btn--sm" id="admDownload">Скачать content.json</button>
       <button class="btn btn--ghost btn--sm" id="admReset">Очистить черновик</button>
     </div>
-  </details>
+  </div>
 </div>
 
 <script src="js/admin.js?v=1"></script>

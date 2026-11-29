@@ -361,7 +361,7 @@
     var token = $('admToken').value.trim();
     var repo = $('admRepo').value.trim();
     var branch = $('admBranch').value.trim();
-    if (!token) { status('Укажите токен GitHub для публикации (или скачайте файл).', 'err'); return; }
+    if (!token) { status('Публикация не настроена — обратитесь к разработчику сайта.', 'err'); return; }
     if (!repo || repo.indexOf('/') === -1) { status('Репозиторий в формате «владелец/имя».', 'err'); return; }
     try { localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(REPO_KEY, repo); } catch (e) {}
 
@@ -427,7 +427,7 @@
         render();
         var adm = data && data.admin;
         if (!adm || !adm.hash) {
-          status('Вы вошли с паролем по умолчанию. Рекомендуем сменить его в блоке «Дополнительно».', 'ok');
+          status('Вы вошли с паролем по умолчанию. Рекомендуем сменить его в разделе «Сменить пароль».', 'ok');
         }
       } else {
         document.querySelector('[data-error="pass"]').textContent = 'Неверный пароль';
@@ -438,6 +438,10 @@
   }
   $('admLogin').addEventListener('click', tryEnter);
   $('admPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryEnter(); });
+  if (new URLSearchParams(location.search).get('dev') === '1') {
+    var devBox = document.getElementById('admDev');
+    if (devBox) devBox.hidden = false;
+  }
   dataReady = loadContent();
   dataReady.catch(function (e) { status('Ошибка загрузки: ' + e.message, 'err'); });
   if (sessionStorage.getItem('logovo_admin_ok') === '1') {
