@@ -1,8 +1,8 @@
 {
   "version": 1,
   "admin": {
-    "salt": "1f49fb6d173f634891ee951342ec4333",
-    "hash": "aec0ce106a74b3cfdbf7b2b73cbbadebfc70b75de79c13d373d00d567b9460f5"
+    "salt": "",
+    "hash": ""
   },
   "contacts": {
     "phone1": {
