@@ -66,6 +66,7 @@
   SCHEMA.push({ title: 'Школа — курсы', fields: courseFields });
 
   var data = null;
+  var dataReady = null;
   var pendingPhotos = {};   // путь -> dataURL (будут загружены при публикации)
   var pendingDeletes = [];  // пути фото на удаление
 
@@ -92,6 +93,29 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
+  }
+
+  /* ---------- Пароль: sha-256(salt + пароль) ---------- */
+  function sha256hex(str) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  }
+  function checkPassword(pw) {
+    var adm = data && data.admin;
+    if (!adm || !adm.hash) return Promise.resolve(pw === ADMIN_PASSWORD);
+    return sha256hex(String(adm.salt) + pw).then(function (h) {
+      return h === adm.hash;
+    });
+  }
+  function makeSalt() {
+    var a = new Uint8Array(16);
+    crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
   }
 
   /* ---------- Фото: сжатие до 800×800, jpg ---------- */
@@ -392,21 +416,33 @@
 
   /* ---------- Вход и события ---------- */
   function tryEnter() {
-    if ($('admPass').value === ADMIN_PASSWORD) {
-      sessionStorage.setItem('logovo_admin_ok', '1');
-      $('admGate').hidden = true;
-      $('admApp').hidden = false;
-      loadContent().catch(function (e) { status('Ошибка загрузки: ' + e.message, 'err'); });
-    } else {
-      document.querySelector('[data-error="pass"]').textContent = 'Неверный пароль';
-    }
+    var val = $('admPass').value;
+    dataReady.then(function () {
+      return checkPassword(val);
+    }).then(function (ok) {
+      if (ok) {
+        sessionStorage.setItem('logovo_admin_ok', '1');
+        $('admGate').hidden = true;
+        $('admApp').hidden = false;
+        render();
+        var adm = data && data.admin;
+        if (!adm || !adm.hash) {
+          status('Вы вошли с паролем по умолчанию. Рекомендуем сменить его в блоке «Дополнительно».', 'ok');
+        }
+      } else {
+        document.querySelector('[data-error="pass"]').textContent = 'Неверный пароль';
+      }
+    }).catch(function (e) {
+      document.querySelector('[data-error="pass"]').textContent = 'Ошибка проверки пароля';
+    });
   }
   $('admLogin').addEventListener('click', tryEnter);
   $('admPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryEnter(); });
+  dataReady = loadContent();
+  dataReady.catch(function (e) { status('Ошибка загрузки: ' + e.message, 'err'); });
   if (sessionStorage.getItem('logovo_admin_ok') === '1') {
     $('admGate').hidden = true;
     $('admApp').hidden = false;
-    loadContent().catch(function (e) { status('Ошибка загрузки: ' + e.message, 'err'); });
   }
   try {
     if (localStorage.getItem(TOKEN_KEY)) $('admToken').value = localStorage.getItem(TOKEN_KEY);
@@ -434,4 +470,29 @@
     location.reload();
   });
   $('admPublish').addEventListener('click', publish);
+
+  /* ---------- Смена пароля ---------- */
+  $('pwChange').addEventListener('click', function () {
+    var oldPw = $('pwOld').value;
+    var newPw = $('pwNew').value;
+    var newPw2 = $('pwNew2').value;
+    if (newPw.length < 6) { status('Новый пароль должен быть не короче 6 символов.', 'err'); return; }
+    if (newPw !== newPw2) { status('Новые пароли не совпадают.', 'err'); return; }
+    dataReady.then(function () {
+      return checkPassword(oldPw);
+    }).then(function (ok) {
+      if (!ok) { status('Текущий пароль указан неверно.', 'err'); return; }
+      var salt = makeSalt();
+      return sha256hex(salt + newPw).then(function (hash) {
+        if (!data.admin || typeof data.admin !== 'object') data.admin = {};
+        data.admin.salt = salt;
+        data.admin.hash = hash;
+        $('pwOld').value = ''; $('pwNew').value = ''; $('pwNew2').value = '';
+        saveDraft();
+        status('Пароль изменён. Нажмите «Опубликовать на сайт», чтобы он действовал на всех устройствах.', 'ok');
+      });
+    }).catch(function () {
+      status('Не удалось сменить пароль — попробуйте ещё раз.', 'err');
+    });
+  });
 })();

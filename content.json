@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "admin": {
+    "salt": "",
+    "hash": ""
+  },
   "contacts": {
     "phone1": {
       "display": "+7 (383) 239-23-22",
